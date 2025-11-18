@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Princess Day - Her Notes</title>
+    <!-- Importing the elegant fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS Reset & Typography --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            /* Pink/White Theme */
+            background-color: #fff5f7; /* Soft pink background */
+            color: #581c3c; /* Dark magenta text for readability */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            /* Allow scrolling if cards overflow */
+            overflow-y: auto;
+            overflow-x: hidden; /* Hide horizontal overflow from flowers */
+            padding: 2rem 0;
+        }
+
+        /* --- Falling Flowers --- */
+        #flower-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none; /* So it doesn't block clicks */
+        }
+        .flower {
+            position: absolute;
+            top: -50px; /* Start off-screen */
+            font-size: 1.5rem;
+            color: #fecde6; /* Medium pink flowers */
+            opacity: 0.7;
+            /* Animation properties */
+            animation: fall linear infinite;
+        }
+
+        /* Keyframes for falling and spinning */
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0.1;
+            }
+        }
+        
+        /* Stagger flowers with different positions, delays, and durations */
+        .flower:nth-child(1) { left: 10%; animation-delay: 0s; animation-duration: 12s; }
+        .flower:nth-child(2) { left: 20%; animation-delay: -5s; animation-duration: 15s; }
+        .flower:nth-child(3) { left: 30%; animation-delay: -10s; animation-duration: 10s; }
+        .flower:nth-child(4) { left: 40%; animation-delay: -3s; animation-duration: 13s; }
+        .flower:nth-child(5) { left: 50%; animation-delay: -8s; animation-duration: 11s; }
+        .flower:nth-child(6) { left: 60%; animation-delay: -12s; animation-duration: 16s; }
+        .flower:nth-child(7) { left: 70%; animation-delay: -1s; animation-duration: 14s; }
+        .flower:nth-child(8) { left: 80%; animation-delay: -7s; animation-duration: 10s; }
+        .flower:nth-child(9) { left: 90%; animation-delay: -2s; animation-duration: 13s; }
+        .flower:nth-child(10) { left: 5%; animation-delay: -6s; animation-duration: 12s; }
+
+
+        /* --- Fonts --- */
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+            color: #e11d74; /* Strong pink */
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        p {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #581c3c; /* Dark magenta */
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            /* Must be on top of flowers */
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            width: 90%;
+            padding: 20px;
+        }
+
+        .header-text {
+            margin-bottom: 2.5rem;
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        /* --- Flipping Card Grid --- */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            width: 100%;
+        }
+
+        /* 1. The Flipper (container) */
+        .card-flipper {
+            perspective: 1000px;
+            cursor: pointer;
+            border-radius: 15px;
+        }
+
+        /* 2. The Card (flips) */
+        .card {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            transition: transform 0.8s cubic-bezier(0.7, 0, 0.3, 1);
+            transform-style: preserve-3d;
+            /* Lighter shadow for the pink theme */
+            box-shadow: 0 10px 30px rgba(184, 91, 132, 0.2);
+            border-radius: 15px;
+        }
+        
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* 4. The Front & Back Faces */
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            flex-direction: column;
+            padding: 25px;
+        }
+
+        /* 5. Styling the Front */
+        .card-front {
+            /* White card front with pink border */
+            background: #ffffff;
+            border: 1px solid #fecde6;
+            transform: rotateY(0deg);
+            /* font-size: 5rem; <-- REMOVED THIS */
+            color: #e11d74; /* Pink color for SVG */
+        }
+        
+        .card-front .click-hint {
+            font-size: 1rem;
+            opacity: 0.6;
+            position: absolute;
+            bottom: 25px;
+            font-family: 'Playfair Display', serif;
+            color: #581c3c; /* Dark text */
+        }
+
+        /* 6. Styling the Back (The Note) */
+        .card-back {
+            /* Slightly off-white background for contrast */
+            background: #fffafa;
+            border: 1px solid #fecde6;
+            transform: rotateY(180deg);
+        }
+
+        .card-back p {
+            font-size: 1.3rem;
+            line-height: 1.7;
+            font-style: italic;
+            color: #581c3c; /* Dark text */
+        }
+
+        /* --- Story Game Styles --- */
+        .story-game-section {
+            margin-top: 6rem; /* Add space after the cards */
+            border-top: 2px dashed #fecde6;
+            padding-top: 3rem;
+            width: 100%;
+        }
+
+        .game-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            color: #e11d74;
+        }
+
+        .story-container {
+            background: #ffffff;
+            border-radius: 15px;
+            border: 1px solid #fecde6;
+            box-shadow: 0 10px 30px rgba(184, 91, 132, 0.2);
+            padding: 2.5rem;
+            width: 100%;
+            margin-top: 2rem;
+        }
+
+        .story-image {
+            font-size: 6rem;
+            line-height: 1;
+            margin-bottom: 1.5rem;
+            /* Simple fade-in animation for the image */
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .story-text-container {
+            min-height: 120px; /* Prevents layout jump when text changes */
+        }
+        
+        #story-text {
+            font-size: 1.3rem;
+            line-height: 1.7;
+            font-style: italic;
+            color: #581c3c; /* Dark text */
+            margin-bottom: 2rem;
+        }
+
+        .story-choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px; /* Prevent layout jump */
+        }
+
+        .story-choices button {
+            background: #fffafa;
+            border: 1px solid #fecde6;
+            border-radius: 10px;
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 400px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: #581c3c;
+        }
+
+        .story-choices button:hover {
+            background: #fff5f7;
+            border-color: #e11d74;
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(184, 91, 132, 0.1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Flower Animation Container -->
+    <div id="flower-container">
+        <div class="flower">🌸</div>
+        <div class="flower">🌸</div>
+        <div class="flower">🌸</div>
+        <div class="flower">🌸</div>
+        <div class="flower">🌸</div>
+        <div class="flower">🌸</div>
+        <div class="flower">🌸</div>
+        <div class="flower">🌸</div>
+        <div class="flower">🌸</div>
+        <div class="flower">🌸</div>
+    </div>
+
+
+    <!-- Audio Element (Hidden) -->
+    <audio id="bg-music" loop>
+        <source src="song.mp4" type="video/mp4">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Main Content (The Cards) -->
+    <div class="main-content" id="content">
+        <h1>Happy Princess Day</h1>
+        <p class="header-text">I have a few notes for you... (click each card)</p>
+
+        <div class="card-grid">
+
+            <!-- Card 1 (This one will play music) -->
+            <div class="card-flipper" id="first-card-flipper">
+                <div class="card">
+                    <div class="card-front">
+                        <!-- Sticker 1: Crown -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 512 512" fill="currentColor"><path d="M410.1 128.3c-11.3-33.2-40.7-56-74.8-56-20.3 0-39.1 8.3-52.1 21.9l-27.2 27.2-27.2-27.2c-13-13.6-31.8-21.9-52.1-21.9-34.1 0-63.5 22.8-74.8 56C84 121.7 64 139.7 64 163.4V352c0 17.7 14.3 32 32 32h320c17.7 0 32-14.3 32-32V163.4c0-23.7-20-41.7-37.9-48.3zM384 320H128V163.4c0-11 6.3-20.4 15.6-24.8 5.6-2.6 11.6-4.1 17.9-4.1 13.6 0 25.9 7.3 32.6 18.5l39.9 66.5 40-66.5c6.7-11.1 19-18.5 32.6-18.5 6.3 0 12.3 1.5 17.9 4.1 9.4 4.4 15.6 13.8 15.6 24.8V320z"/></svg>
+                        <span class="click-hint">Tap to read</span>
+                    </div>
+                    <div class="card-back">
+                        <p>"You aren't just a princess.<br>You are my princess.<br>And you are my entire kingdom.🤗"</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card-flipper">
+                <div class="card">
+                    <div class="card-front">
+                        <!-- Sticker 2: Magic Sparkles -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l-3 9l-9 3l9 3l3 9l3-9l9-3l-9-3zM20 16l-1.5 4l-4 1.5l4 1.5l1.5 4l1.5-4l4-1.5l-4-1.5z"/></svg>
+                        <span class="click-hint">Tap to read</span>
+                    </div>
+                    <div class="card-back">
+                        <p>"Every day with you is a fairytale.<br>Thank you for being my magical moment, always.🥰"</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="card-flipper">
+                <div class="card">
+                    <div class="card-front">
+                        <!-- Sticker 3: Heart -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        <span class="click-hint">Tap to read</span>
+                    </div>
+                    <div class="card-back">
+                        <p>"My heart found its home in yours.<br>I love you more than words can say.<br>Happy Princess Day, my queen.👑"</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Card 4 -->
+            <div class="card-flipper">
+                <div class="card">
+                    <div class="card-front">
+                        <!-- Sticker 4: Moon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 10 21.8A10 10 0 0 1 12 2.2A10 10 0 0 0 12 2z"/></svg>
+                        <span class="click-hint">Tap to read</span>
+                    </div>
+                    <div class="card-back">
+                        <p>"You are my sun'🌞, my moon🌜, and all my stars✨.<br>The universe envies our love story❣️."</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="card-flipper">
+                <div class="card">
+                    <div class="card-front">
+                        <!-- Sticker 5: Rose -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-3.31 0-6 2.69-6 6c0 2.09.84 3.96 2.18 5.34c-1.63.44-3.1.25-4.43-.6C2.39 12.01 1.5 10.86 1.5 9.5c0-1.66 1.34-3 3-3c.83 0 1.58.34 2.12.88c.84-.7 1.84-1.13 2.88-1.13c2.48 0 4.5 2.02 4.5 4.5c0 .35-.04.69-.12 1.02c.8-.1 1.58-.33 2.28-.7C17.65 9.07 18.73 8 20 8c1.66 0 3 1.34 3 3c0 .8-.31 1.52-.83 2.05c-1.3 1.28-3.1 1.77-4.8 1.48C17.5 13.1 19 10.74 19 8c0-3.31-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4s4 1.79 4 4s-1.79 4-4 4zM4.5 15c-1.38 0-2.5 1.12-2.5 2.5s1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5S5.88 15 4.5 15zm15 0c-1.38 0-2.5 1.12-2.5 2.5s1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5S20.88 15 19.5 15zm-7.5 2c-2.76 0-5 2.24-5 5h10c0-2.76-2.24-5-5-5z"/></svg>
+                        <span class="click-hint">Tap to read</span>
+                    </div>
+                    <div class="card-back">
+                        <p>"Like a rose 🌹, your love is beautiful, and I feel so lucky to be the one you chose.❤️"</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 6 -->
+            <div class="card-flipper">
+                <div class="card">
+                    <div class="card-front">
+                        <!-- Sticker 6: Music Note -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55c-2.21 0-4 1.79-4 4s1.79 4 4 4s4-1.79 4-4V7h4V3h-6z"/></svg>
+                        <span class="click-hint">Tap to read</span>
+                    </div>
+                    <div class="card-back">
+                        <p><br>It's the soundtrack to our story.<br>And it's my favorite💗."</p>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- end card-grid -->
+
+
+        <!-- === STORY GAME SECTION === -->
+        <div class="story-game-section">
+            <h2 class="game-title">A Story for My Princess</h2>
+            <p class="header-text" style="font-size: 1rem; margin-bottom: 1.5rem;">Where will your adventure go?</p>
+            
+            <div class="story-container">
+                <div id="story-image" class="story-image">✨</div>
+                <div class="story-text-container">
+                    <p id="story-text">Loading story...</p>
+                </div>
+                <div id="story-choices" class="story-choices">
+                    <!-- Choices will be added by JavaScript -->
+                </div>
+            </div>
+        </div> <!-- end story-game-section -->
+
+
+    </div>
+
+    <script>
+        // 1. Audio play logic
+        const firstCard = document.getElementById('first-card-flipper');
+        const audio = document.getElementById('bg-music');
+        let songPlayed = false;
+
+        firstCard.addEventListener('click', () => {
+            // This will only run ONCE, on the first click
+            if (!songPlayed) {
+                audio.volume = 0.8;
+                audio.play().catch(error => console.log("Audio play failed: ", error));
+                songPlayed = true;
+            }
+        });
+
+        // 2. Add Click-to-Flip logic to all cards
+        const flippers = document.querySelectorAll('.card-flipper');
+        
+        flippers.forEach(flipper => {
+            flipper.addEventListener('click', () => {
+                const card = flipper.querySelector('.card');
+                card.classList.toggle('is-flipped');
+            });
+        });
+        
+        // === Story Game Logic ===
+
+        // 1. Story Data
+        const storyData = {
+            'start': {
+                image: '✨',
+                text: 'A tiny, glowing sprite appears! "Princess!", it chirps. "A gift awaits you on this special day! Where shall we seek it?"',
+                choices: [
+                    { text: 'In the Whispering Gardens', next: 'garden' },
+                    { text: 'In the Crystal Stables', next: 'stables' }
+                ]
+            },
+            'garden': {
+                image: '🌹',
+                text: 'You arrive at the Whispering Gardens. The flowers are singing a soft melody. What do you do?',
+                choices: [
+                    { text: 'Follow the song of the roses', next: 'garden_roses' },
+                    { text: 'Ask the wise old willow tree', next: 'garden_willow' }
+                ]
+            },
+            'stables': {
+                image: '🦄',
+                text: 'You run to the Crystal Stables. Your beautiful unicorn, \'Starlight\', nuzzles your hand, ready for an adventure.',
+                choices: [
+                    { text: 'Fly to the secret cloud palace', next: 'stables_fly' },
+                    { text: 'Ride to the sparkling stream', next: 'stables_stream' }
+                ]
+            },
+            'garden_roses': {
+                image: '🎁',
+                text: 'The roses part, revealing a small, velvet box. Inside is a note: "The real gift is the beauty you see in the world... just like the beauty I see in you."',
+                choices: [
+                    { text: 'Play Again', next: 'start' }
+                ]
+            },
+            'garden_willow': {
+                image: '💖',
+                text: 'The willow\'s leaves rustle. "The gift is not a *thing*," it whispers, "but the kindness and warmth in your heart. It is the greatest treasure of all."',
+                choices: [
+                    { text: 'Play Again', next: 'start' }
+                ]
+            },
+            'stables_fly': {
+                image: '☁️',
+                text: 'High above the world, the clouds form a message just for you: "The gift is the spirit of adventure you bring to my life every single day."',
+                choices: [
+                    { text: 'Play Again', next: 'start' }
+                ]
+            },
+            'stables_stream': {
+                image: '👑',
+                text: 'You gaze into the sparkling water. The reflection shows a smiling, wonderful princess. "The greatest gift," the water murmurs, "is *you*."',
+                choices: [
+                    { text: 'Play Again', next: 'start' }
+                ]
+            }
+        };
+
+        // 2. Story Engine
+        const storyImage = document.getElementById('story-image');
+        const storyText = document.getElementById('story-text');
+        const storyChoices = document.getElementById('story-choices');
+
+        function showStoryNode(nodeId) {
+            const node = storyData[nodeId];
+            
+            if (!node) {
+                console.error('Story node not found:', nodeId);
+                return;
+            }
+
+            // Update text and image
+            storyText.textContent = node.text;
+            storyImage.textContent = node.image;
+            // Re-trigger animation
+            storyImage.style.animation = 'none';
+            void storyImage.offsetWidth; // Trigger reflow
+            storyImage.style.animation = 'fadeIn 1s ease';
+
+
+            // Clear old choices
+            while (storyChoices.firstChild) {
+                storyChoices.removeChild(storyChoices.firstChild);
+            }
+
+            // Add new choices
+            if (node.choices) {
+                node.choices.forEach(choice => {
+                    const button = document.createElement('button');
+                    button.textContent = choice.text;
+                    button.addEventListener('click', () => {
+                        showStoryNode(choice.next);
+                    });
+                    storyChoices.appendChild(button);
+                });
+            }
+        }
+
+        // Start the story!
+        showStoryNode('start');
+
+    </script>
+</body>
+</html>
